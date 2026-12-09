@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><title>Diagnóstico NEXO</title>
+<style>
+  body { font: 14px/1.5 Consolas, monospace; background: #101820; color: #e2e8f0; padding: 20px; }
+  h1 { color: #38BDF8; font-size: 18px; margin-top: 26px; } table { border-collapse: collapse; }
+  td, th { border: 1px solid #26384a; padding: 4px 10px; text-align: left; vertical-align: top; }
+  .ok { color: #22C55E; } .bad { color: #EF4444; font-weight: bold; } .warn { color: #FACC15; }
+  iframe { width: 1100px; height: 600px; border: 1px solid #26384a; margin-top: 8px; background: #101820; }
+</style></head><body>
+<h1>Diagnóstico de NEXO</h1>
+<p id="proto"></p>
+<table id="t"><tr><th>Archivo</th><th>HTTP</th><th>Tipo</th><th>Bytes</th><th>Resultado</th></tr></table>
+
+<h1>Aplicación completa (index.html)</h1>
+<p id="app">Cargando…</p>
+
+<h1>Elementos que index.html debe tener</h1>
+<p id="ids">Comprobando…</p>
+<iframe id="frame" src="index.html" title="vista previa"></iframe>
+
+<script type="module">
+const files = ['simulator/config','simulator/rng','simulator/grid','simulator/history','algorithms/priorityQueue','algorithms/astar',
+  'algorithms/dijkstra','algorithms/bfs','algorithms/index','entities/person','entities/exit','simulator/engine','simulator/renderer',
+  'analytics/stats','analytics/charts','ui/storage','ui/toolbar','ui/controls','ui/help','ui/resultsPanel'].map(f => `js/${f}.js`);
+const $ = id => document.getElementById(id);
+$('proto').innerHTML = location.protocol === 'file:'
+  ? '<span class="bad">Estás usando file:/// → abre http://localhost:PUERTO/diagnostico.html</span>'
+  : `<span class="ok">Protocolo correcto: ${location.origin}</span>`;
+
+function row(path, status, type, bytes, result, cls) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${path}</td><td>${status}</td><td>${type}</td><td>${bytes}</td><td class="${cls}">${result}</td>`;
+  $('t').appendChild(tr);
+}
+for (const path of files.concat(['lib/chart.umd.min.js'])) {
+  let status = '?', type = '?', bytes = '?';
+  try {
+    const r = await fetch(path + '?v=' + Date.now(), { cache: 'no-store' });
+    status = r.status; type = r.headers.get('content-type') || '(sin tipo)'; bytes = (await r.text()).length;
+  } catch (e) { row(path, 'ERROR', '-', '-', 'No se pudo leer: ' + e.message, 'bad'); continue; }
+  if (path.startsWith('lib/')) {
+    row(path, status, type, bytes, status === 200 && bytes > 50000 ? 'OK' : 'FALTA o está incompleto (descárgalo de nuevo)', status === 200 && bytes > 50000 ? 'ok' : 'warn');
+    continue;
+  }
+  if (status !== 200) { row(path, status, type, bytes, 'NO ENCONTRADO: revisa nombre y carpeta', 'bad'); continue; }
+  try { await import('./' + path + '?v=' + Date.now()); row(path, status, type, bytes, 'OK', 'ok'); }
+  catch (e) { row(path, status, type, bytes, 'FALLA AL CARGAR: ' + e.message, 'bad'); }
+}
+row('js/main.js', 200, '-', '-', 'Se prueba abajo, en la aplicación completa (aquí no hay canvas, por eso no se importa)', 'warn');
+
+const html = await (await fetch('index.html?v=' + Date.now(), { cache: 'no-store' })).text();
+const ids = ['canvas','tools','toolHint','undoBtn','redoBtn','clearBtn','cWall','cDoor','cExit','cObstacle','personCount','seedInput',
+  'kRange','kValue','algoSelect','viewSelect','showPaths','showHeat','showLabels','emptyHint','sTotal','sEvac','sPending','sTime','sDist',
+  'sReplans','sCong','sTrapped','sNodes','sCalc','exitUsage','colsInput','rowsInput','resizeBtn','nameInput','saveBtn','savedSelect',
+  'loadBtn','deleteBtn','message','playBtn','resetBtn','speedSelect','progressFill','progressText','timeText','status','resultsBtn',
+  'results','closeResults','chartMissing','chartLine','chartUsage','chartCompare','resultLabel','saveRunBtn','clearRunsBtn',
+  'saveRunMessage','compareBody','benchBtn','benchBody','helpModal','helpTitle','helpBody','helpClose'];
+const missing = ids.filter(id => !html.includes(`id="${id}"`));
+$('ids').innerHTML = missing.length ? `<span class="bad">Faltan en index.html: ${missing.join(', ')}</span>` : '<span class="ok">Todos presentes</span>';
+
+const frame = $('frame');
+const check = () => {
+  try {
+    const doc = frame.contentDocument, canvas = doc.getElementById('canvas');
+    const started = canvas && canvas.width !== 300 && doc.getElementById('timeText');
+    $('app').innerHTML = started
+      ? `<span class="ok">La aplicación ARRANCÓ (canvas ${canvas.width}×${canvas.height}). Si en tu pestaña normal se ve distinto, es caché: Ctrl+Shift+R o ventana de incógnito.</span>`
+      : '<span class="bad">La aplicación NO arrancó. Abre index.html, pulsa F12 → Console y copia el primer mensaje en rojo.</span>';
+  } catch (e) { $('app').innerHTML = '<span class="warn">No se pudo inspeccionar el marco: ' + e.message + '</span>'; }
+};
+frame.addEventListener('load', () => setTimeout(check, 1500));
+</script></body></html>

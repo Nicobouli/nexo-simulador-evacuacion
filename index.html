@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEXO — Simulador de evacuación de edificios</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="lib/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <polygon points="6,2 26,2 30,6 30,26 26,30 6,30 2,26 2,6" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.6"/>
+        <polygon points="6,2 26,2 30,6 2,26 2,6" fill="#38bdf8" opacity="0.45"/>
+        <circle cx="13" cy="9.5" r="2.3" fill="#021019"/>
+        <path d="M8.5 19l3.2-4.2 2.6 2 2.7-3.6 3.2 2.6" fill="none" stroke="#021019" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"/>
+        <path d="M11 19l-2.6 5.2M15.5 17l2 6.8M21 10.5h4.5v13H21" fill="none" stroke="#021019" stroke-width="2.3" stroke-linecap="square" stroke-linejoin="miter"/>
+      </svg>
+      <h1>NEXO</h1>
+      <span class="subtitle">Simulador de evacuación de edificios</span>
+    </div>
+
+    <nav class="top-nav">
+      <button type="button" id="navSimBtn" class="nav-tab active">
+        <svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 3l9 5-9 5V3z" fill="currentColor"/></svg>
+        Simulación
+      </button>
+      <button type="button" id="navConfigBtn" class="nav-tab">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.05 1.39 1.19H21a2 2 0 1 1 0 4h-.09c-.62.14-1.13.59-1.51 1.01z"/></svg>
+        Configuración
+      </button>
+      <button type="button" id="resultsBtn" class="nav-tab">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        Reportes
+      </button>
+    </nav>
+
+    <div class="top-actions">
+      <button type="button" class="ghost" data-help="guide">Guía rápida</button>
+    </div>
+  </header>
+
+  <aside class="panel left">
+    <div class="panel-header">
+      <h2>Herramientas</h2>
+      <button type="button" class="help-btn" data-help="tools" aria-label="Ayuda: herramientas">?</button>
+    </div>
+
+    <div id="tools" class="tools">
+      <button data-tool="wall" title="Atajo: 1">
+        <span class="tool-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" fill="#94A3B8"/><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z" fill="#CBD5E1"/><path d="M12 12l8-4.5v9L12 21v-9z" fill="#64748B"/></svg>
+        </span>
+        Pared <kbd>1</kbd>
+      </button>
+
+      <button data-tool="room" title="Atajo: 2">
+        <span class="tool-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" fill="#38BDF8" opacity="0.25" stroke="#38BDF8" stroke-width="1.5"/><path d="M12 7l5 2.8v5.4L12 18l-5-2.8V9.8L12 7z" fill="#60A5FA"/></svg>
+        </span>
+        Habitación <kbd>2</kbd>
+      </button>
+
+      <button data-tool="door" title="Atajo: 3">
+        <span class="tool-icon">
+          <svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1.5" fill="#FACC15"/><rect x="8" y="5" width="8" height="6" rx="0.8" fill="#CA8A04" opacity="0.45"/><circle cx="15.5" cy="12.5" r="1.3" fill="#422006"/></svg>
+        </span>
+        Puerta <kbd>3</kbd>
+      </button>
+
+      <button data-tool="exit" title="Atajo: 4">
+        <span class="tool-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="#22C55E"/><circle cx="13" cy="8.5" r="1.6" fill="#fff"/><path d="M9.5 15.5l2-3 2 1.5 2-2.5M11.5 15.5l-1.5 3.5M13.5 14l1.5 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        </span>
+        Salida <kbd>4</kbd>
+      </button>
+
+      <button data-tool="obstacle" title="Atajo: 5">
+        <span class="tool-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 4l6 14H6L12 4z" fill="#EF4444"/><path d="M8.5 12h7" stroke="#FCA5A5" stroke-width="2.2"/><rect x="4" y="17.5" width="16" height="3" rx="1" fill="#B91C1C"/></svg>
+        </span>
+        Obstáculo <kbd>5</kbd>
+      </button>
+
+      <button data-tool="erase" title="Atajo: 6">
+        <span class="tool-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        </span>
+        Borrar <kbd>6</kbd>
+      </button>
+    </div>
+
+    <p class="hint" id="toolHint"></p>
+
+    <div class="edit-mode-row">
+      <span>Modo de edición</span>
+      <label class="switch">
+        <input type="checkbox" id="editModeToggle" checked>
+        <span class="slider"></span>
+      </label>
+      <button type="button" class="help-btn" data-help="elements" aria-label="Ayuda: elementos">?</button>
+    </div>
+
+    <div class="row">
+      <button id="undoBtn" title="Deshacer (Ctrl+Z)" disabled>↶ Deshacer</button>
+      <button id="redoBtn" title="Rehacer (Ctrl+Y)" disabled>↷ Rehacer</button>
+    </div>
+    <button id="clearBtn" class="danger">Vaciar plano</button>
+
+    <dl class="stats mini-stats">
+      <div><dt>Paredes</dt><dd id="cWall">0</dd></div>
+      <div><dt>Puertas</dt><dd id="cDoor">0</dd></div>
+      <div><dt>Salidas</dt><dd id="cExit">0</dd></div>
+      <div><dt>Obstáculos</dt><dd id="cObstacle">0</dd></div>
+    </dl>
+  </aside>
+
+  <main class="stage">
+    <canvas id="canvas"></canvas>
+    <p id="emptyHint" class="floating-warn" hidden>No hay personas: dibuja un edificio cerrado (las salidas son el único acceso al exterior).</p>
+  </main>
+
+  <aside class="panel right">
+    <div class="status-banner">
+      <span class="status-icon">▶</span>
+      <span id="status" class="status" data-state="idle">Modo: constructor</span>
+      <button type="button" id="quickResetBtn" class="icon-pause" title="Pausar / Reanudar">❚❚</button>
+    </div>
+
+    <div class="section-card">
+      <div class="panel-header">
+        <h2>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="#38BDF8"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          Estadísticas
+        </h2>
+        <button type="button" class="help-btn" data-help="live" aria-label="Ayuda: resultados en vivo">?</button>
+      </div>
+
+      <dl class="stats hero-stats">
+        <div>
+          <dt><span class="u-ico">👤</span> Personas totales</dt>
+          <dd id="sTotal">0</dd>
+        </div>
+        <div>
+          <dt><span class="u-ico">👤</span> Evacuadas</dt>
+          <dd><span id="sEvac">0</span> <small id="sEvacPct" class="pct">(0%)</small></dd>
+        </div>
+        <div>
+          <dt><span class="u-ico">👤</span> En proceso</dt>
+          <dd><span id="sPending">0</span> <small id="sPendingPct" class="pct">(0%)</small></dd>
+        </div>
+      </dl>
+
+      <div class="progress">
+        <div id="progressFill"></div>
+      </div>
+      <span id="progressText" class="sr-only">0 / 0 evacuadas</span>
+    </div>
+
+    <div class="section-card clock-card">
+      <div class="clock-label">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8aa0b4" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        <span>Tiempo transcurrido</span>
+        <button type="button" class="help-btn" data-help="controls" aria-label="Ayuda: controles">?</button>
+      </div>
+      <div id="clockDisplay" class="big-clock">00:00</div>
+      <span id="sTime" hidden>0.0 s</span>
+      <span id="timeText" hidden>0.0 s</span>
+    </div>
+
+    <div class="section-card events-card">
+      <div class="panel-header">
+        <h2>Eventos recientes</h2>
+        <button type="button" class="help-btn" data-help="usage" aria-label="Ayuda: uso de salidas">?</button>
+      </div>
+      <ul id="eventLog" class="event-log">
+        <li><span class="dot"></span><span class="ev-time">00:00</span> <span class="ev-text">NEXO listo en modo construcción</span></li>
+      </ul>
+      <ul id="exitUsage" class="usage" style="margin-top:6px;"></ul>
+    </div>
+
+    <details class="tech-details">
+      <summary>Métricas de ruta y congestión</summary>
+      <dl class="stats mini-stats">
+        <div><dt>Distancia promedio</dt><dd id="sDist">—</dd></div>
+        <div><dt>Replanificaciones</dt><dd id="sReplans">0</dd></div>
+        <div><dt>Esperas por congestión</dt><dd id="sCong">0</dd></div>
+        <div><dt>Sin ruta (atrapadas)</dt><dd id="sTrapped">0</dd></div>
+        <div><dt>Nodos explorados</dt><dd id="sNodes">0</dd></div>
+        <div><dt>Cálculo de rutas</dt><dd id="sCalc">0 ms</dd></div>
+      </dl>
+    </details>
+
+    <div class="sim-controls-bottom">
+      <button id="playBtn" class="primary play-hero">▶ Iniciar</button>
+      <div class="row sub-controls">
+        <button id="resetBtn">Reiniciar</button>
+        <label class="inline speed-box">Vel.
+          <select id="speedSelect">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+            <option value="8">8×</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <section id="configDrawer" class="config-drawer" hidden>
+    <div class="config-card">
+      <div class="modal-head">
+        <h2>⚙ Configuración de Simulación y Plano</h2>
+        <button type="button" id="closeConfigBtn">Cerrar</button>
+      </div>
+      <div class="config-grid">
+        <div class="config-col">
+          <h3>Parámetros de Simulación <button type="button" class="help-btn" data-help="sim">?</button></h3>
+          <label>Personas <input id="personCount" type="number" min="1" max="300" value="60"></label>
+          <label>Semilla (mismas personas) <input id="seedInput" type="number" min="0" max="99999" value="1"></label>
+          <label>
+            <span class="label-line">Peso de congestión k: <output id="kValue">0.5</output> <button type="button" class="help-btn" data-help="k">?</button></span>
+            <input id="kRange" type="range" min="0" max="2" step="0.1" value="0.5">
+          </label>
+          <label>
+            <span class="label-line">Algoritmo de rutas <button type="button" class="help-btn" data-help="algo">?</button></span>
+            <select id="algoSelect">
+              <option value="astar">A*</option>
+              <option value="dijkstra">Dijkstra</option>
+              <option value="bfs">BFS</option>
+            </select>
+          </label>
+          <label>Vista del escenario
+            <select id="viewSelect">
+              <option value="2d">2D plana</option>
+              <option value="iso" selected>2.5D isométrica</option>
+            </select>
+          </label>
+          <label class="check"><input id="showPaths" type="checkbox"> Mostrar rutas A*</label>
+          <label class="check"><input id="showHeat" type="checkbox" checked> Mostrar congestión</label>
+          <label class="check"><input id="showLabels" type="checkbox" checked> Mostrar números (S1… salidas, P1… puertas)</label>
+        </div>
+
+        <div class="config-col">
+          <h3>Tamaño del Plano <button type="button" class="help-btn" data-help="plan">?</button></h3>
+          <div class="row">
+            <label style="flex:1">Columnas <input id="colsInput" type="number" min="10" max="80" value="40"></label>
+            <label style="flex:1">Filas <input id="rowsInput" type="number" min="10" max="50" value="25"></label>
+          </div>
+          <button id="resizeBtn">Cambiar tamaño</button>
+
+          <h3 style="margin-top:14px">Escenarios <button type="button" class="help-btn" data-help="scenarios">?</button></h3>
+          <label>Nombre <input id="nameInput" type="text" placeholder="Ej. Evacuación normal"></label>
+          <button id="saveBtn">Guardar escenario</button>
+          <select id="savedSelect" size="4"></select>
+          <div class="row">
+            <button id="loadBtn">Cargar</button>
+            <button id="deleteBtn" class="danger">Eliminar</button>
+          </div>
+          <p id="message" class="hint"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" class="results" hidden>
+    <div class="results-head">
+      <h2>Resultados y comparación <button type="button" class="help-btn" data-help="results" aria-label="Ayuda: panel de resultados">?</button></h2>
+      <button id="closeResults">Cerrar (Esc)</button>
+    </div>
+    <p id="chartMissing" class="hint warn" hidden>No se encontró lib/chart.umd.min.js: las gráficas no se pueden dibujar, pero las tablas sí funcionan.</p>
+    <div class="results-grid">
+      <div class="card wide"><h3>Evacuación vs. tiempo <button type="button" class="help-btn" data-help="chartLine">?</button></h3><div class="chart-box"><canvas id="chartLine"></canvas></div></div>
+      <div class="card"><h3>Uso de cada salida (corrida actual) <button type="button" class="help-btn" data-help="chartUsage">?</button></h3><div class="chart-box"><canvas id="chartUsage"></canvas></div></div>
+      <div class="card"><h3>Comparación de escenarios guardados <button type="button" class="help-btn" data-help="chartCompare">?</button></h3><div class="chart-box"><canvas id="chartCompare"></canvas></div></div>
+
+      <div class="card wide">
+        <h3>Corridas guardadas <button type="button" class="help-btn" data-help="runs">?</button></h3>
+        <div class="row-inline">
+          <input id="resultLabel" type="text" placeholder="Nombre de la corrida (ej. Salida bloqueada)">
+          <button id="saveRunBtn" class="primary">Guardar corrida</button>
+          <button id="clearRunsBtn" class="danger">Vaciar comparación</button>
+        </div>
+        <p id="saveRunMessage" class="hint"></p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Escenario</th><th>Algoritmo</th><th>k</th><th>Tiempo (s)</th><th>Dist. prom. (m)</th>
+            <th>Replan. (bloq/cong)</th><th>Esperas</th><th>Pico en espera</th><th>Uso por salida</th><th></th></tr></thead>
+          <tbody id="compareBody"></tbody>
+        </table></div>
+        <p class="hint">* = evacuación incompleta. ✗ = salida bloqueada. "Esperas" cuenta las veces que alguien tuvo que esperar una celda llena.</p>
+      </div>
+
+      <div class="card wide">
+        <h3>Comparar algoritmos de ruta <button type="button" class="help-btn" data-help="bench">?</button></h3>
+        <p class="hint">Calcula la ruta de cada persona (desde su posición inicial) a su salida más barata con los tres algoritmos, sobre el plano actual.</p>
+        <button id="benchBtn">Comparar algoritmos</button>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Algoritmo</th><th>Nodos explorados</th><th>Tiempo de cálculo (ms)</th><th>Longitud prom. de ruta (m)</th><th>Rutas encontradas</th></tr></thead>
+          <tbody id="benchBody"><tr><td colspan="5">Pulsa "Comparar algoritmos".</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+    <p class="hint note">NEXO es un prototipo educativo. Velocidades, capacidades, colisiones y tiempos son parámetros de un modelo simplificado; los resultados no garantizan la seguridad de un edificio real.</p>
+  </section>
+
+  <div id="helpModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <div class="modal-head"><h2 id="helpTitle"></h2><button id="helpClose" type="button">Cerrar</button></div>
+      <div id="helpBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const navSimBtn = document.getElementById("navSimBtn");
+      const navConfigBtn = document.getElementById("navConfigBtn");
+      const resultsBtn = document.getElementById("resultsBtn");
+      const configDrawer = document.getElementById("configDrawer");
+      const closeConfigBtn = document.getElementById("closeConfigBtn");
+      const resultsEl = document.getElementById("results");
+      const quickResetBtn = document.getElementById("quickResetBtn");
+      const playBtn = document.getElementById("playBtn");
+
+      navConfigBtn?.addEventListener("click", () => {
+        const open = configDrawer.hasAttribute("hidden");
+        resultsEl.setAttribute("hidden", "");
+        resultsBtn?.classList.remove("active");
+        if (open) {
+          configDrawer.removeAttribute("hidden");
+          navConfigBtn.classList.add("active");
+          navSimBtn.classList.remove("active");
+        } else {
+          configDrawer.setAttribute("hidden", "");
+          navConfigBtn.classList.remove("active");
+          navSimBtn.classList.add("active");
+        }
+      });
+
+      closeConfigBtn?.addEventListener("click", () => {
+        configDrawer.setAttribute("hidden", "");
+        navConfigBtn.classList.remove("active");
+        navSimBtn.classList.add("active");
+      });
+
+      navSimBtn?.addEventListener("click", () => {
+        configDrawer.setAttribute("hidden", "");
+        resultsEl.setAttribute("hidden", "");
+        navConfigBtn.classList.remove("active");
+        resultsBtn?.classList.remove("active");
+        navSimBtn.classList.add("active");
+      });
+
+      quickResetBtn?.addEventListener("click", () => playBtn?.click());
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+export const CELL_METERS = 0.5;
+export const STEP = 0.1;
+export const CAPACITY_CELL = 2;
+export const CAPACITY_DOOR = 1;
+export const WAIT_BEFORE_REPLAN = 1.5;
+export const REPLAN_COOLDOWN = 3;
+export const FORCE_PASS_TIME = 4;
+export const CONGESTION_CELL_PENALTY = 4;
+export const RETRY_NO_PATH = 1;
