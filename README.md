@@ -2,7 +2,7 @@
 
 Aplicación web para diseñar el plano de un edificio y simular cómo evacúan las personas por sus salidas. Permite comparar algoritmos de búsqueda de rutas (A\*, Dijkstra y BFS) y medir tiempos, distancias, congestión y uso de cada salida.
 
-> **Demo:** _(agrega aquí el enlace de GitHub Pages)_
+> **Demo:** [https://nicobouli.github.io/nexo-simulador-evacuacion/](https://nicobouli.github.io/nexo-simulador-evacuacion/)
 
 ![Captura de NEXO](docs/captura.png)
 
